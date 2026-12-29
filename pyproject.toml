@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "epicfast"
+version = "0.2.0"
+description = "Fast adaptive multi-CDN downloader for Epic Games Store builds (uses Legendary for login/manifests)"
+requires-python = ">=3.9"
+license = { text = "GPL-3.0-or-later" }
+dependencies = ["aiohttp>=3.9", "pycryptodomex>=3.10", "legendary-gl>=0.20", "qrcode>=7"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio"]
+
+[project.scripts]
+epicfast = "epicfast.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["epicfast*"]
+
+[tool.setuptools.package-data]
+"epicfast.gui" = ["static/*"]

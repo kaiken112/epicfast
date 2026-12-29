@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>epicfast</title>
+<link rel="icon" href="/icon.png" type="image/png">
+<style>
+:root{
+  --bg:#070a0b; --panel:#161c1e; --raise:#272f31; --line:#2b3437; --text:#caf3fd; --soft:#8bffff; --nav:#a5edfd;
+  --muted:#7f9ca3; --accent:#1de8f5; --ok:#0ce396; --bad:#ff6b7a; --play:#c6b8ff;
+  --cdn0:#1de8f5; --cdn1:#c6b8ff; --cdn2:#0ce396;
+  --font:"Cabin","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 var(--font);display:flex;overflow:hidden;user-select:none}
+input,button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+input[type=text],input[type=search],textarea{user-select:text}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* sidebar */
+.side{width:204px;flex:none;background:var(--panel);display:flex;flex-direction:column;padding:16px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 18px 20px;font-size:20px;font-weight:700;color:var(--soft)}
+.brand img{width:28px;height:28px;border-radius:6px}
+.nav{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.nav button,.sidefoot button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;color:var(--nav);cursor:pointer;font-size:15px}
+.nav button svg,.sidefoot button svg{font-size:19px}
+.nav button:hover,.sidefoot button:hover{background:var(--raise)}
+.nav button[aria-current="page"]{background:var(--raise);color:var(--soft)}
+.nav button:focus-visible,.sidefoot button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.chip{margin-left:auto;white-space:nowrap;font-size:11.5px;padding:1px 8px;border-radius:99px;background:var(--accent);color:#012;font-weight:700}
+.sidefoot{margin-top:auto;padding:0 8px;display:flex;flex-direction:column;gap:2px}
+.who{padding:0 20px 8px;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* main */
+main{flex:1;min-width:0;overflow:auto;position:relative}
+.page{padding:20px 28px 48px}
+.top{display:flex;gap:12px;align-items:center;margin:0 0 22px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:99px;padding:0 16px;height:40px;flex:1;min-width:200px;max-width:420px}
+.pill svg{color:var(--muted);font-size:17px}
+.pill input{all:unset;flex:1;min-width:0;height:100%;user-select:text}
+.pill input::placeholder{color:var(--muted)}
+.tools{display:flex;gap:4px;margin-left:auto;align-items:center}
+.ibtn{all:unset;box-sizing:border-box;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--nav);cursor:pointer;font-size:20px}
+.ibtn:hover{background:var(--raise)}
+.ibtn[aria-pressed="true"]{background:var(--raise);color:var(--soft)}
+.ibtn:focus-visible{outline:2px solid var(--accent)}
+.menu{position:relative}
+.drop{position:absolute;right:0;top:44px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:180px;z-index:20;box-shadow:0 12px 30px #000a}
+.drop button{all:unset;box-sizing:border-box;display:flex;width:100%;padding:9px 12px;border-radius:6px;cursor:pointer;gap:8px}
+.drop button:hover{background:var(--raise)}
+.drop button[aria-checked="true"]{color:var(--soft)}
+.drop button[aria-checked="true"]::after{content:"✓";margin-left:auto}
+.h{font-size:26px;font-weight:700;margin:0 0 4px;color:var(--soft)}
+.sub{color:var(--muted);margin:0 0 20px}
+
+/* library */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:26px 22px}
+.game{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative}
+.cover{aspect-ratio:3/4;border-radius:12px;background:var(--raise) center/cover no-repeat;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:12px;font-weight:700;font-size:36px;color:#ffffff40;transition:transform .15s,box-shadow .15s}
+.game.off .cover{filter:grayscale(1) brightness(.8)}
+.game:hover .cover,.game:focus-visible .cover{transform:scale(1.03);box-shadow:0 10px 26px #000c}
+.game:focus-visible{outline:none}
+.game:focus-visible .cover{box-shadow:0 0 0 2px var(--accent)}
+.badge{position:absolute;top:8px;left:8px;background:#000c;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;color:var(--nav);letter-spacing:.3px}
+.go{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#012;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px #000a}
+.go.on{background:var(--ok)}
+.badge.upd{left:auto;right:8px;background:var(--accent);color:#012;cursor:pointer;pointer-events:auto}
+.badge.upd:hover{filter:brightness(1.15)}
+.game .t{margin-top:9px;font-size:14.5px;line-height:1.25;color:var(--text);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.list .game{display:flex;gap:14px;align-items:center;background:var(--panel);border-radius:10px;padding:8px 14px 8px 8px}
+.list .grid{display:flex;flex-direction:column;gap:8px}
+.list .cover{width:46px;aspect-ratio:3/4;font-size:14px;padding:4px;border-radius:6px}
+.list .t{margin:0;flex:1;-webkit-line-clamp:1}
+.list .go{position:static;width:34px;height:34px;font-size:17px}
+.list .badge{display:none}
+.empty{padding:70px 0;color:var(--muted);max-width:50ch}
+.empty h2{color:var(--text);margin:0 0 6px;font-size:20px}
+
+/* buttons */
+.btn{background:var(--raise);border:0;border-radius:99px;padding:9px 20px;font-weight:600;color:var(--text)}
+.btn:hover{filter:brightness(1.15)}
+.btn.primary{background:var(--accent);color:#012}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.btn.danger{color:var(--bad)}
+.btn.small{padding:5px 14px;font-size:13.5px}
+.btn.ghost{background:none;padding:9px 12px;color:var(--nav)}
+
+/* modal */
+dialog{background:var(--panel);color:var(--text);border:0;border-radius:14px;padding:0;width:min(600px,94vw);max-height:92vh;box-shadow:0 24px 70px #000d}
+dialog::backdrop{background:#000b}
+.mhead{display:flex;align-items:center;padding:18px 22px 6px;gap:12px}
+.mhead h2{margin:0;font-size:21px;color:var(--soft);flex:1}
+.mbody{padding:10px 22px 6px;max-height:62vh;overflow:auto}
+.mfoot{padding:14px 22px 18px;display:flex;gap:10px;align-items:center;justify-content:flex-end}
+.mfoot .grow{flex:1}
+.field{margin:0 0 20px}
+.field>.lbl{display:block;font-weight:700;margin:0 0 8px;color:var(--nav)}
+.row{display:flex;gap:8px}
+.txt{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;user-select:text}
+.txt:focus{border-color:var(--accent);outline:none}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:9px 12px;border-radius:10px;cursor:pointer}
+.opt:hover{background:var(--raise)}
+.opt input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px}
+.opt>span:not(.sz){flex:1;min-width:0}
+.opt .sz{color:var(--muted);white-space:nowrap}
+.opt .d{color:var(--muted);font-size:13px}
+.opt.dis{opacity:.75;cursor:default}
+.taglist{max-height:200px;overflow:auto;background:var(--bg);border-radius:10px;padding:4px;margin-top:6px}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:var(--bg);border-radius:10px;padding:12px 16px}
+.sizes span{display:block;color:var(--muted);font-size:13px}
+.sizes b{font-size:19px;color:var(--soft)}
+.warn{color:var(--bad);margin:8px 0 0;font-size:14px}
+.note{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+.dirs button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 12px;cursor:pointer;border-radius:8px}
+.dirs button:hover{background:var(--raise)}
+.dirs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* downloads (Heroic layout) */
+.panel{background:var(--panel);border-radius:14px;padding:18px 20px;margin-bottom:26px}
+.panel .head{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.speeds{display:flex;gap:28px}
+.speeds span{display:block;font-size:13px;color:var(--muted)}
+.speeds b{font-size:24px;color:var(--soft);font-weight:700}
+.speeds i{font-style:normal;color:var(--muted);font-size:14px;margin-left:4px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+canvas{width:100%;height:150px;display:block;margin-top:12px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);min-height:20px;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.sec{display:flex;align-items:center;margin:0 0 10px}
+.sec h3{margin:0;font-size:17px;color:var(--soft);flex:1}
+table{width:100%;border-collapse:collapse;margin-bottom:28px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:6px 10px}
+td{padding:10px;vertical-align:middle;background:var(--panel)}
+tr.r td:first-child{border-radius:10px 0 0 10px}tr.r td:last-child{border-radius:0 10px 10px 0}
+tbody{border-spacing:0}
+.gname{display:flex;align-items:center;gap:12px;min-width:0}
+.gname .cover{width:44px;aspect-ratio:3/4;font-size:13px;padding:3px;border-radius:6px;flex:none}
+.gname b{display:block;color:var(--text)}
+.gname small{color:var(--muted);display:block;max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:5px;background:var(--raise);border-radius:3px;overflow:hidden;margin-top:6px;width:220px;max-width:100%}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s linear}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.st-error{color:var(--bad)}
+.st-done{color:var(--ok)}
+
+/* login */
+.login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:40;overflow:auto;padding:24px}
+.card{background:var(--panel);border-radius:18px;padding:34px 34px 28px;width:min(480px,100%)}
+.card .brand{padding:0 0 6px;font-size:26px}
+.card .brand img{width:40px;height:40px;border-radius:9px}
+.card p{color:var(--muted);margin:0 0 20px}
+.steps{display:flex;flex-direction:column;gap:18px;margin:0 0 6px}
+.step{display:flex;gap:14px}
+.step>b{width:26px;height:26px;border-radius:50%;background:var(--raise);color:var(--soft);display:grid;place-items:center;flex:none;font-size:14px}
+.step>div{flex:1;min-width:0}
+.step .btn,.step .row{margin-top:8px}
+.or{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+#sa-qrbox svg{display:block;width:100%;height:auto;aspect-ratio:1;stroke:none}
+/* accounts */
+.acct-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.acct-row:last-child{border-bottom:0}
+.acct-av{width:44px;aspect-ratio:1;border-radius:50%;font-size:18px;padding:0;align-items:center;justify-content:center;color:var(--soft);flex:none}
+.acct-nm{display:block;font-size:16px;color:var(--soft)}
+.acct-row.on .acct-nm{color:var(--accent)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--raise);border-left:4px solid var(--bad);padding:11px 18px;border-radius:10px;max-width:min(560px,92vw);z-index:90;box-shadow:0 10px 30px #000a;user-select:text}
+.toast.ok{border-left-color:var(--ok)}
+.bye{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:100;text-align:center;color:var(--muted)}
+.bye h2{color:var(--soft);margin:0 0 6px}
+@media (max-width:760px){
+  .side{width:62px}.brand span,.nav button span,.who,.sidefoot button span{display:none}.brand{justify-content:center;padding:0 0 16px}.nav button,.sidefoot button{justify-content:center}.chip{display:none}
+  .page{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-lib" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.500 8 6.500"/></symbol>
+    <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.100a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.100a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.100a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.100a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></symbol>
+    <symbol id="i-quit" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.500 6h.01M3.500 12h.01M3.500 18h.01"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.300 5.700M20 4v7h-7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.500A1.500 1.500 0 0 1 4.500 5H9l2 2.500h8.500A1.500 1.500 0 0 1 21 9v9.500a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18.500z"/></symbol>
+  </defs>
+</svg>
+
+<!-- sign in -->
+<div class="login hidden" id="login">
+  <div class="card">
+    <div class="brand"><img src="/icon.png" alt=""><span>epicfast</span></div>
+    <p id="l-intro">Sign in with your Epic Games account to see your library.</p>
+    <button class="btn primary" id="l-auto" style="width:100%;padding:12px 20px;font-size:16px">Sign in with Epic</button>
+    <div class="note hidden" id="l-wait" style="text-align:center">
+      <p id="l-waittext" style="margin:10px 0 6px">Waiting for you to sign in, in the Epic window…</p>
+      <button class="btn ghost small" id="l-browser">Security check stuck? Use my normal browser</button>
+      <button class="btn ghost small" id="l-cancel">Cancel</button></div>
+    <p class="warn hidden" id="l-err"></p>
+    <p class="note hidden" id="l-addnote">Sign in with the other account. If you use your normal browser, use a private window, otherwise Epic signs you straight back into the account you're already using.</p>
+    <button class="btn ghost small hidden" id="l-close" style="margin-top:12px">Cancel</button>
+    <details class="or" id="l-manual"><summary class="muted" style="cursor:pointer">Sign in with a code instead</summary>
+      <div class="steps" style="margin-top:14px">
+        <div class="step"><b>1</b><div>Sign in to Epic in your browser. When it shows a short code, copy it.
+          <div><button class="btn" id="l-open">Open Epic sign-in</button></div></div></div>
+        <div class="step"><b>2</b><div>Paste the code here.
+          <div class="row"><input class="txt" id="l-code" type="text" placeholder="Authorization code" spellcheck="false" autocomplete="off"><button class="btn primary" id="l-go">Sign in</button></div></div></div>
+      </div></details>
+    <div class="or hidden" id="l-heroic"><p style="margin-bottom:10px">Heroic is already signed in on this computer.</p><button class="btn" id="l-useheroic">Use my Heroic login</button></div>
+  </div>
+</div>
+
+<nav class="side" aria-label="Main">
+  <div class="brand"><img src="/icon.png" alt=""><span>epicfast</span></div>
+  <div class="nav">
+    <button data-view="library" aria-current="page"><svg><use href="#i-lib"/></svg><span>Epic</span></button>
+    <button data-view="steam"><svg><use href="#i-grid"/></svg><span>Steam</span></button>
+    <button data-view="downloads"><svg><use href="#i-dl"/></svg><span>Downloads</span><span id="navchip" class="chip num hidden"></span></button>
+    <button data-view="accounts"><svg><use href="#i-user"/></svg><span>Manage Accounts</span></button>
+    <button data-view="settings"><svg><use href="#i-set"/></svg><span>Settings</span></button>
+  </div>
+  <div class="sidefoot">
+    <button id="upbtn" class="hidden" style="color:var(--bg);background:var(--accent)"><svg><use href="#i-dl"/></svg><span id="uplbl">Update</span></button>
+    <div class="who" id="who"></div>
+    <button id="quit"><svg><use href="#i-quit"/></svg><span>Quit</span></button>
+  </div>
+</nav>
+
+<main>
+  <section id="v-library" class="page">
+    <div class="top">
+      <label class="pill"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search for Games" aria-label="Search for games"></label>
+      <div class="menu"><button class="btn ghost" id="filterbtn" aria-haspopup="true"><svg style="vertical-align:-3px;margin-right:6px"><use href="#i-filter"/></svg><span id="filterlbl">All games</span></button>
+        <div class="drop hidden" id="filterdrop" role="menu">
+          <button role="menuitemradio" data-f="all" aria-checked="true">All games</button>
+          <button role="menuitemradio" data-f="installed" aria-checked="false">Installed</button>
+          <button role="menuitemradio" data-f="not" aria-checked="false">Not installed</button>
+        </div></div>
+      <div class="tools">
+        <button class="ibtn" id="vgrid" aria-pressed="true" aria-label="Grid view" title="Grid"><svg><use href="#i-grid"/></svg></button>
+        <button class="ibtn" id="vlist" aria-pressed="false" aria-label="List view" title="List"><svg><use href="#i-list"/></svg></button>
+        <button class="ibtn" id="sortbtn" aria-label="Sort A to Z or Z to A" title="Sort"><svg><use href="#i-sort"/></svg></button>
+        <button class="btn small hidden" id="updall">Update all</button>
+        <button class="ibtn" id="refresh" aria-label="Refresh library" title="Refresh"><svg><use href="#i-refresh"/></svg></button>
+      </div>
+    </div>
+    <div id="libwrap"><div id="grid" class="grid"></div></div>
+    <div id="found" class="panel hidden" style="margin:0 0 16px"></div>
+    <div id="liberr" class="empty hidden"></div>
+  </section>
+
+  <section id="v-steam" class="page hidden">
+    <div class="top">
+      <label class="pill"><svg><use href="#i-search"/></svg><input id="sq" type="search" placeholder="Search Steam games" aria-label="Search Steam games"></label>
+      <button class="btn ghost" id="sfilter"><svg style="vertical-align:-3px;margin-right:6px"><use href="#i-filter"/></svg><span id="sfilterlbl">All games</span></button>
+      <select id="sacct" class="txt" style="width:auto;max-width:220px" aria-label="Steam account"></select>
+      <button class="btn ghost" id="saddbtn">Add account</button>
+      <button class="btn ghost hidden" id="sremove">Remove</button>
+      <div class="tools"><button class="ibtn" id="srefresh" aria-label="Refresh Steam games" title="Refresh"><svg><use href="#i-refresh"/></svg></button></div>
+    </div>
+    <div id="skey" class="panel hidden" style="max-width:620px">
+      <b style="color:var(--nav)">Show every game you own</b>
+      <p class="note" style="margin:6px 0 10px">Get your free key at steamcommunity.com/dev/apikey (put <b>localhost</b> if it asks for a domain), then paste it here. It stays on this PC. Don't share it.</p>
+      <div class="row"><input id="skeyin" class="txt" type="password" placeholder="Steam Web API key" autocomplete="off" spellcheck="false" aria-label="Steam Web API key"><button class="btn primary" id="skeysave">Save</button></div>
+    </div>
+    <div id="sgrid" class="grid"></div>
+    <div id="sempty" class="empty hidden"></div>
+  </section>
+
+  <section id="v-downloads" class="page hidden">
+    <div class="panel">
+      <div class="head">
+        <div class="speeds">
+          <div><span><i class="dot" style="background:var(--accent)"></i>Download</span><b id="sp-dl" class="num">0.0</b><i class="u">MB/s</i></div>
+          <div><span><i class="dot" style="background:var(--play)"></i>Disk</span><b id="sp-disk" class="num">0.0</b><i class="u">MB/s</i></div>
+        </div>
+        <div class="speeds" style="margin-left:auto;align-items:flex-start">
+          <button class="btn small" id="unitbtn" title="Switch between megabytes and megabits per second" aria-label="Speed unit">MB/s</button>
+        </div>
+        <div class="speeds">
+          <div><span>Time left</span><b id="m-eta" class="num">–</b></div>
+          <div><span>Connections</span><b id="m-conn" class="num">0</b></div>
+          <div><span>Retries / hedged</span><b id="m-retry" class="num">0 / 0</b></div>
+        </div>
+      </div>
+      <canvas id="trace" aria-label="Download speed over the last two minutes, split by CDN"></canvas>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div id="dl-now"></div>
+    <div id="dl-queue"></div>
+    <div id="dl-done"></div>
+    <div id="dlempty" class="empty hidden"><h2>Nothing downloading</h2>Pick a game in Library to start. Pausing keeps your progress, so you can resume any time, even after closing the app.</div>
+  </section>
+
+  <section id="v-accounts" class="page hidden">
+    <h1 class="h">Manage Accounts</h1>
+    <p class="sub">Your Epic Games accounts. The one marked In use is used for your library, downloads and Play.</p>
+    <div class="panel" style="max-width:560px">
+      <div id="acct-list"></div>
+      <button class="btn primary" id="addacct" style="margin-top:14px">Add account</button>
+      <p class="note">Switching accounts doesn't stop downloads that are already running.</p>
+    </div>
+  </section>
+
+  <section id="v-settings" class="page hidden">
+    <h1 class="h">Settings</h1>
+    <p class="sub">Saved on this computer.</p>
+    <div class="field" style="max-width:620px">
+      <span class="lbl" style="font-weight:700;color:var(--nav);display:block;margin-bottom:8px">Default install location</span>
+      <div class="row"><input id="libdir" class="txt" type="text"><button class="btn" id="libbrowse">Browse</button></div>
+      <p class="note">New games go in a folder of their own inside this one. You can change it for each install.</p>
+    </div>
+    <button class="btn primary" id="savesettings">Save</button>
+    <div class="field" style="max-width:620px;margin-top:34px">
+      <span class="lbl" style="font-weight:700;color:var(--nav);display:block;margin-bottom:8px">About</span>
+      <p class="note" style="margin:0 0 10px" id="verline">epicfast</p>
+      <button class="btn" id="checkup">Check for updates</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="sadlg" aria-labelledby="sa-title" style="width:min(520px,94vw)">
+  <div class="mhead"><h2 id="sa-title">Add a Steam account</h2></div>
+  <div class="mbody">
+    <p class="note">Accounts that have signed in to Steam on this PC are already in the list. Add any other one here. epicfast never asks for a password.</p>
+    <button class="btn primary" id="sa-qr">Sign in with a QR code</button>
+    <p class="note">Lists that account's own and family-shared games with no API key. The sign-in is saved encrypted on this PC; Remove deletes it. Only scan codes you started yourself.</p>
+    <div id="sa-qrbox" class="hidden" style="width:220px;margin:0 auto 12px"></div>
+    <p class="note or">Or add it by profile link:</p>
+    <div class="field"><span class="lbl">Profile link or SteamID64</span><input id="sa-profile" class="txt" autocomplete="off" spellcheck="false" placeholder="https://steamcommunity.com/id/name"></div>
+    <div class="field"><span class="lbl">Steam sign-in name (for downloads)</span><input id="sa-login" class="txt" autocomplete="off" spellcheck="false"></div>
+    <div class="field"><span class="lbl">That account's Web API key</span><input id="sa-key" class="txt" type="password" autocomplete="off" spellcheck="false">
+      <p class="note">Only needed if its game details are private. Get it at steamcommunity.com/dev/apikey while signed in to that account. Leave blank to use your own key.</p></div>
+  </div>
+  <div class="mfoot"><button class="btn ghost" id="sa-cancel">Cancel</button><span class="grow"></span><button class="btn primary" id="sa-go">Add</button></div>
+</dialog>
+
+<dialog id="sdlg" aria-labelledby="s-title">
+  <div class="mhead"><h2 id="s-title"></h2></div>
+  <div class="mbody"><p class="note hidden" id="s-shared">This is a family-shared game. epicfast's download may be refused unless you pick the account that owns it. If it fails, use Steam instead.</p>
+    <div class="field"><span class="lbl">Download with</span><select id="s-acct" class="txt" aria-label="Account to download with"></select></div>
+    <div class="field"><span class="lbl">Install to</span><div id="s-libs"></div></div>
+    <p class="note">A window opens to show progress. The first time for each account, it shows a QR code: scan it with the Steam app signed in to that account.</p></div>
+  <div class="mfoot"><button class="btn ghost" id="s-cancel">Cancel</button><span class="grow"></span><button class="btn" id="s-steam">Use Steam instead</button><button class="btn primary" id="s-go">Download</button></div>
+</dialog>
+
+<!-- install dialog -->
+<dialog id="idlg" aria-labelledby="d-title">
+  <div class="mhead"><h2 id="d-title"></h2><span class="muted" id="d-ver"></span></div>
+  <div class="mbody" id="d-body"></div>
+  <div class="mfoot"><button class="btn ghost" id="d-close">Cancel</button><button class="btn" id="d-epic" disabled title="List this game in the Epic Games Launcher. The folder is the one chosen above; nothing is downloaded.">Add to Epic</button><button class="btn primary" id="d-install" disabled>Install</button></div>
+</dialog>
+
+<dialog id="folderdlg">
+  <div class="mhead"><h2>Choose a folder</h2></div>
+  <div class="mbody"><div class="muted num" id="f-path" style="margin-bottom:8px;word-break:break-all"></div><div class="dirs" id="f-list"></div></div>
+  <div class="mfoot">
+    <button class="btn small" id="f-up">Up</button>
+    <input id="f-new" type="text" placeholder="New folder name" class="txt" style="max-width:190px;padding:6px 12px">
+    <button class="btn small" id="f-mk">Create</button><span class="grow"></span>
+    <button class="btn ghost" id="f-cancel">Cancel</button>
+    <button class="btn primary" id="f-ok">Use this folder</button>
+  </div>
+</dialog>
+
+<dialog id="qdlg" style="width:min(440px,94vw)">
+  <div class="mhead"><h2>Quit epicfast?</h2></div>
+  <div class="mbody" id="q-body"></div>
+  <div class="mfoot"><button class="btn ghost" id="q-no">Stay</button><button class="btn primary" id="q-yes">Quit</button></div>
+</dialog>
+
+<dialog id="adlg" style="width:min(460px,94vw)">
+  <div class="mhead"><h2 id="a-title"></h2></div>
+  <div class="mbody"><p id="a-body" style="margin:6px 0 14px"></p></div>
+  <div class="mfoot"><button class="btn ghost" id="a-no"></button><button class="btn primary" id="a-yes"></button></div>
+</dialog>
+
+<dialog id="udlg" style="width:min(460px,94vw)">
+  <div class="mhead"><h2 id="u-title">Update available</h2></div>
+  <div class="mbody"><p id="u-body" style="margin:6px 0 14px"></p></div>
+  <div class="mfoot"><button class="btn ghost" id="u-no">Later</button><button class="btn primary" id="u-yes">Update now</button></div>
+</dialog>
+<div id="updating" class="bye hidden"><div><h2>Updating epicfast…</h2>It will reopen by itself in a moment. Paused downloads carry on afterwards.</div></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<div id="bye" class="bye hidden"><div><h2>epicfast has closed</h2>You can close this window. Paused downloads resume where they stopped.</div></div>
+
+<script>
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic = n => `<svg><use href="#i-${n}"/></svg>`;
+const store = { get(k,d){ try{ const v=localStorage.getItem("ef."+k); return v===null?d:v; }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem("ef."+k,v); }catch(e){} } };
+
+function fmtBytes(n){
+  if(!isFinite(n)) return "–";
+  const u=["B","KB","MB","GB","TB"]; let i=0; n=Math.max(0,n);
+  while(n>=1000 && i<u.length-1){ n/=1000; i++; }
+  return (i===0? Math.round(n) : n.toFixed(n>=100?0:1)) + " " + u[i];
+}
+function fmtEta(s){
+  if(!isFinite(s)||s<0) return "–";
+  s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return h? `${h}h ${String(m).padStart(2,"0")}m` : m? `${m}m ${String(x).padStart(2,"0")}s` : `${x}s`;
+}
+function fmtWhen(t){ if(!t) return "–"; const d=new Date(t*1000); return d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}); }
+let toastTimer;
+function toast(msg, ok=false){
+  const t=$("#toast"); t.textContent=msg; t.className="toast"+(ok?" ok":""); clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.add("hidden"), ok?3500:7000);
+}
+async function api(path, body){
+  const opt = body===undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json","X-Epicfast":"1"}, body:JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  let data = null; try{ data = await r.json(); }catch(e){}
+  if(!r.ok){ const err = new Error((data && data.error) || r.statusText || "request failed"); err.status=r.status; throw err; }
+  return data;
+}
+
+/* ------------------------------------------------------------ navigation */
+function show(view){
+  for(const v of ["library","steam","downloads","accounts","settings"]) $("#v-"+v).classList.toggle("hidden", v!==view);
+  $$(".nav button").forEach(b => { if(b.dataset.view===view) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  // the Steam tab shows nothing from Epic
+  $("#who").classList.toggle("hidden", view==="steam");
+  $('.nav button[data-view="accounts"]').classList.toggle("hidden", view==="steam");
+  if(view==="steam") loadSteam();
+  if(view==="downloads") requestAnimationFrame(drawTrace);
+}
+$$(".nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+
+/* ------------------------------------------------------------ session / sign in */
+let session={}, settings={}, adding=false;
+function applySession(s){
+  session=s; settings=s.settings||settings;
+  $("#libdir").value = settings.library_dir||"";
+  const name = s.logged_in ? (s.account||"Epic account") : "";
+  $("#who").textContent = name; $("#who").title = name ? name+" (click to manage accounts)" : "";
+  $("#login").classList.toggle("hidden", !!s.logged_in && !adding);
+  $("#l-heroic").classList.toggle("hidden", !s.heroic_available || adding);
+  renderAccounts(s.accounts||[]);
+}
+function renderAccounts(list){
+  const box=$("#acct-list"); box.textContent="";
+  if(!list.length){ const p=document.createElement("p"); p.className="muted"; p.textContent="No accounts signed in yet."; box.append(p); }
+  for(const a of list){
+    const row=document.createElement("div"); row.className="acct-row"+(a.active?" on":"");
+    const av=document.createElement("div"); av.className="cover acct-av"; av.textContent=(a.name||"?").slice(0,1).toUpperCase();
+    const info=document.createElement("div"); info.style.cssText="flex:1;min-width:0";
+    const nm=document.createElement("b"); nm.className="acct-nm"; nm.textContent=a.name;
+    const src=document.createElement("span"); src.className="muted";
+    src.textContent = a.source==="heroic" ? "Heroic's login (epicfast never signs it out)" : "Signed in with epicfast";
+    info.append(nm, src); row.append(av, info);
+    if(a.active){ const t=document.createElement("span"); t.className="chip"; t.textContent="In use"; row.append(t); }
+    else { const b=document.createElement("button"); b.className="btn"; b.textContent="Use"; b.addEventListener("click", () => switchAccount(a.id)); row.append(b); }
+    if(a.source!=="heroic" || a.active){
+      const x=document.createElement("button"); x.className="btn danger";
+      x.textContent = a.source==="heroic" ? "Stop using" : (a.active ? "Sign out" : "Remove");
+      x.addEventListener("click", () => removeAccount(a)); row.append(x);
+    }
+    box.append(row);
+  }
+}
+function accountChanged(s){ games=[]; renderLibrary(); applySession(s); if(s.logged_in) loadLibrary(); }
+async function switchAccount(id){
+  try{ accountChanged(await api("/api/accounts/switch", {id})); show("library"); }catch(e){ toast(e.message); }
+}
+async function removeAccount(a){
+  const msg = a.source==="heroic" ? "Stop using Heroic's login? It stays signed in in Heroic."
+    : "Sign out of "+a.name+"? You'd have to sign in again to use it.";
+  if(!await ask(a.source==="heroic" ? "Stop using Heroic's login?" : "Sign out?", msg, a.source==="heroic" ? "Stop using it" : "Sign out", "Cancel")) return;
+  try{ accountChanged(await api("/api/accounts/remove", {id:a.id})); }catch(e){ toast(e.message); }
+}
+$("#who").style.cursor="pointer";
+$("#who").addEventListener("click", () => show("accounts"));
+$("#addacct").addEventListener("click", () => {
+  adding=true; $("#l-intro").textContent="Add another Epic account.";
+  $("#l-addnote").classList.remove("hidden"); $("#l-close").classList.remove("hidden");
+  $("#l-heroic").classList.add("hidden"); $("#login").classList.remove("hidden");
+});
+function endAdd(){
+  adding=false; $("#l-intro").textContent="Sign in with your Epic Games account to see your library.";
+  $("#l-addnote").classList.add("hidden"); $("#l-close").classList.add("hidden"); $("#l-err").classList.add("hidden");
+  $("#login").classList.toggle("hidden", !!session.logged_in);
+}
+$("#l-close").addEventListener("click", () => { api("/api/login/cancel", {}).catch(()=>{}); endAdd(); });
+$("#l-open").addEventListener("click", () => window.open("https://legendary.gl/epiclogin", "_blank", "noopener"));
+async function doLogin(body, url="/api/login"){
+  if(adding) url = url.replace("/api/login", "/api/accounts/add");          // signing in as another account: keep the current one
+  $("#l-waittext").textContent = body.browser ? "Sign in in your browser. On the page that shows the code, press Ctrl+A then Ctrl+C. epicfast picks it up from there." : "Waiting for you to sign in, in the Epic window… (copying the page with Ctrl+A, Ctrl+C also works)";
+  $("#l-browser").classList.toggle("hidden", !!body.browser);
+  const err=$("#l-err"); err.classList.add("hidden");
+  const btns=[$("#l-go"), $("#l-useheroic"), $("#l-auto")]; btns.forEach(b => b.disabled=true);
+  const auto = url.endsWith("/auto"); $("#l-wait").classList.toggle("hidden", !auto);
+  try{
+    const s = await api(url, body), wasAdding = adding;
+    if(wasAdding) endAdd();
+    applySession(s); $("#l-code").value="";
+    if(wasAdding){ games=[]; renderLibrary(); show("library"); }
+    loadLibrary();
+  }catch(e){ if(!/cancelled/i.test(e.message)){ err.textContent=e.message; err.classList.remove("hidden"); if(auto) $("#l-manual").open=true; } }
+  btns.forEach(b => b.disabled=false); $("#l-wait").classList.add("hidden");
+}
+$("#l-auto").addEventListener("click", () => doLogin({}, "/api/login/auto"));
+$("#l-browser").addEventListener("click", async () => { try{ await api("/api/login/cancel", {}); }catch(e){} setTimeout(() => doLogin({browser:true}, "/api/login/auto"), 300); });
+$("#l-cancel").addEventListener("click", () => api("/api/login/cancel", {}).catch(()=>{}));
+$("#l-go").addEventListener("click", () => { const c=$("#l-code").value.trim(); if(c) doLogin({code:c}); });
+$("#l-code").addEventListener("keydown", e => { if(e.key==="Enter") $("#l-go").click(); });
+$("#l-useheroic").addEventListener("click", () => doLogin({heroic:true}));
+
+/* ------------------------------------------------------------ library */
+let games=[], filter="all", view=store.get("view","grid"), asc=store.get("asc","1")==="1";
+const hue = s => { let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))%360; return h; };
+function coverStyle(g){
+  return g.image ? `background-image:url("${encodeURI(g.image).replace(/"/g,"%22")}")`
+                 : `background-image:linear-gradient(160deg,hsl(${hue(g.title)} 30% 26%),hsl(${(hue(g.title)+40)%360} 35% 14%))`;
+}
+function renderLibrary(){
+  const q=$("#q").value.trim().toLowerCase();
+  let list = games.filter(g => (filter==="all" || (filter==="installed")===!!g.installed) && (!q || g.title.toLowerCase().includes(q)));
+  list.sort((a,b) => (!!b.installed - !!a.installed) || a.title.localeCompare(b.title) * (asc?1:-1));   // installed games first
+  $("#libwrap").classList.toggle("list", view==="list");
+  $("#vgrid").setAttribute("aria-pressed", String(view==="grid")); $("#vlist").setAttribute("aria-pressed", String(view==="list"));
+  $("#grid").innerHTML = list.map(g => `
+    <button class="game ${g.installed?"":"off"}" data-app="${esc(g.app_name)}" aria-label="${esc(g.title)}${g.installed?", installed":""}">
+      <div class="cover" style='${coverStyle(g)}'>${g.image?"":esc(g.title.slice(0,2))}<span class="badge">${g.external?"OTHER":"EPIC"}</span>${g.update?`<span class="badge upd" data-act="update" role="button" title="${g.repair&&g.version===g.latest?`${g.missing} files are missing: download them`:`Update to the latest build&#10;installed: ${esc(g.version||"unknown")}&#10;latest: ${esc(g.latest||"unknown")}`}">${g.repair&&g.version===g.latest?"REPAIR":"UPDATE"}</span>`:""}
+        <span class="go ${g.installed?"on":""}" ${g.installed&&!g.external&&!g.not_owned?`data-act="play" role="button" title="Play"`:""}>${g.installed?ic(g.external?"check":"play"):ic("dl")}</span></div>
+      <div class="t">${esc(g.title)}</div>
+    </button>`).join("");
+  const none = games.length && !list.length;
+  $("#liberr").classList.toggle("hidden", !none);
+  if(none) $("#liberr").innerHTML = `<h2>No games found</h2>Try a different search or filter.`;
+  const nUp = games.filter(g => g.update).length;
+  $("#updall").classList.toggle("hidden", !nUp); $("#updall").textContent = `Update all (${nUp})`;
+}
+$("#grid").addEventListener("click", e => {
+  const act = e.target.closest("[data-act]"), card = e.target.closest(".game"); if(!card) return;
+  e.stopPropagation();
+  const app = card.dataset.app;
+  const gm = games.find(x => x.app_name===app);
+  if(gm && gm.not_owned) return toast(`${gm.title} is installed on this PC, but it isn't in the account you're using. Switch to the account that owns it in Manage Accounts to play or update it.`);
+  if(act && act.dataset.act==="play") return playGame(app);
+  if(act && act.dataset.act==="update") return updateGame(app);
+  openInstall(app);
+});
+async function playGame(app){
+  const g = games.find(x => x.app_name===app);
+  try{ await api("/api/play", {app_name:app}); toast(`Starting ${g.title}…`, true); }catch(e){ toast(e.message); }
+}
+async function updateGame(app, quiet=false){
+  const g = games.find(x => x.app_name===app);
+  try{
+    await api("/api/install", {app_name:app, path:g.install_path, selection:{mode:"keep"}, register:false, force:false});
+    if(!quiet){ show("downloads"); toast(`Updating ${g.title}`, true); }
+    return true;
+  }catch(e){
+    if(quiet){ toast(`${g.title}: ${e.message}`); return false; }
+    toast(e.message); openInstall(app); return false;
+  }
+}
+$("#updall").addEventListener("click", async () => {
+  let n=0; for(const g of games.filter(g => g.update)) if(await updateGame(g.app_name, true)) n++;
+  if(n){ show("downloads"); toast(`Updating ${n} game${n>1?"s":""}`, true); }
+});
+async function loadLibrary(refresh=false){
+  $("#liberr").classList.add("hidden");
+  try{
+    const lib = await api("/api/library"+(refresh?"?refresh=1":""));
+    games = lib.games;
+    renderLibrary();
+    for(const n of (lib.notes||[])) toast(n, true);
+    checkFound(refresh);
+    if(refresh) toast("Library refreshed", true);
+  }catch(e){
+    if(e.status===401){ applySession(await api("/api/session")); return; }
+    $("#grid").innerHTML="";
+    const el=$("#liberr"); el.classList.remove("hidden");
+    el.innerHTML = `<h2>Couldn't load your library</h2>${esc(e.message)}`;
+  }
+}
+let foundDismissed=false;
+async function checkFound(manual=false){
+  const box=$("#found"); box.classList.add("hidden");
+  if(foundDismissed && !manual) return;
+  let list=[], scan={}; try{ const r=await api("/api/installs/found"); list=r.found||[]; scan=r.scan||{}; }
+  catch(e){ toast("Couldn't scan for installed games: "+e.message); return; }
+  if(!list.length){
+    if(manual) toast(`Scan done: nothing to add. Looked for ${scan.games??"?"} games not in Epic, in ${(scan.roots||[]).length} locations (${(scan.roots||[]).join(", ")}). ${scan.listed??0} games are already listed.`, true);
+    return;
+  }
+  foundDismissed=false;
+  box.textContent="";
+  const h=document.createElement("b"); h.textContent=`Found ${list.length} game${list.length>1?"s":""} on this PC that the Epic launcher doesn't list`;
+  const p=document.createElement("p"); p.className="muted";
+  p.textContent=list.map(x=>`${x.title} (${x.path})`).join(", ")+". epicfast can check the files in place (no re-download unless something is missing or out of date) and add them to the Epic Games Launcher. Close the Epic launcher first.";
+  const go=document.createElement("button"); go.className="btn primary"; go.textContent="Check and add to Epic";
+  const no=document.createElement("button"); no.className="btn ghost"; no.textContent="Not now"; no.style.marginLeft="8px";
+  go.addEventListener("click", async () => {
+    go.disabled=true; let n=0;
+    for(const x of list){
+      try{ await api("/api/install", {app_name:x.app_name, path:x.path, selection:x.tags?{mode:"tags",tags:x.tags}:null, register:false, force:false}); n++; }
+      catch(e){ toast(`${x.title}: ${e.message}`); }
+    }
+    box.classList.add("hidden"); if(n){ show("downloads"); toast(`Checking ${n} game${n>1?"s":""}. Each is added to Epic when its check finishes.`, true); }
+  });
+  no.addEventListener("click", () => { foundDismissed=true; box.classList.add("hidden"); });
+  box.append(h,p,go,no); box.classList.remove("hidden");
+}
+$("#q").addEventListener("input", renderLibrary);
+$("#refresh").addEventListener("click", () => loadLibrary(true));
+$("#vgrid").addEventListener("click", () => { view="grid"; store.set("view",view); renderLibrary(); });
+$("#vlist").addEventListener("click", () => { view="list"; store.set("view",view); renderLibrary(); });
+$("#sortbtn").addEventListener("click", () => { asc=!asc; store.set("asc",asc?"1":"0"); renderLibrary(); toast(asc?"Sorted A to Z":"Sorted Z to A", true); });
+const fd=$("#filterdrop");
+$("#filterbtn").addEventListener("click", e => { e.stopPropagation(); fd.classList.toggle("hidden"); });
+document.addEventListener("click", () => fd.classList.add("hidden"));
+$$("#filterdrop button").forEach(b => b.addEventListener("click", () => {
+  filter=b.dataset.f; $("#filterlbl").textContent=b.textContent;
+  $$("#filterdrop button").forEach(x => x.setAttribute("aria-checked", String(x===b))); renderLibrary();
+}));
+
+/* in-app yes/no question (replaces the browser's confirm box) */
+function ask(title, body, yes="OK", no="Cancel"){
+  return new Promise(res => {
+    const d=$("#adlg"); $("#a-title").textContent=title; $("#a-body").textContent=body;
+    $("#a-yes").textContent=yes; $("#a-no").textContent=no;
+    const done = v => { d.onclose=null; d.close(); res(v); };
+    $("#a-yes").onclick = () => done(true); $("#a-no").onclick = () => done(false);
+    d.onclose = () => res(false);
+    d.showModal();
+  });
+}
+
+/* ------------------------------------------------------------ install dialog */
+let cur=null, estTimer=0, estSeq=0;
+$("#d-close").addEventListener("click", () => $("#idlg").close());
+$("#d-epic").addEventListener("click", async () => {
+  const b=$("#d-epic"); b.disabled=true;
+  try{ const r=await api("/api/epic/add", {app_name:cur.app, path:cur.path}); toast(r.message, true); $("#idlg").close();
+    if(r.restart && await ask("Restart Epic?", "Epic only reads its game list when it starts. Restart the Epic Games Launcher now so this game shows up? Anything Epic is downloading will be interrupted.", "Restart Epic", "Not now")){
+      const x=await api("/api/epic/restart", {}); toast(x.message, true); } }
+  catch(e){ toast(e.message); }
+  b.disabled=false;
+});
+
+async function openInstall(app){
+  const g = games.find(x => x.app_name===app);
+  cur = {app, info:null, path:"", game:g};
+  $("#d-title").textContent = g.title; $("#d-ver").textContent = "";
+  $("#d-body").innerHTML = `<p class="muted">Reading the manifest…</p>`;
+  $("#d-install").disabled = true; $("#d-epic").disabled = true; $("#d-install").textContent = g.update ? "Update" : g.installed ? "Verify" : "Install";
+  $("#idlg").showModal();
+  try{
+    const info = await api("/api/game/"+encodeURIComponent(app));
+    cur.info = info; cur.path = (g.installed && g.install_path) || info.default_path;
+    $("#d-ver").textContent = (g.installed ? "Installed · " : "") + (info.version ? "build "+info.version : "");
+    renderInstall();
+    $("#d-epic").disabled = false;
+  }catch(e){
+    $("#d-body").innerHTML = `<p class="warn">${esc(e.message)}</p>`;
+  }
+}
+function tagRows(i){ return i.tags.map(t => `<label class="opt"><input type="checkbox" name="tag" value="${esc(t.tag)}"><span>${esc(t.tag)}</span><span class="sz num">${fmtBytes(t.bytes)}</span></label>`).join(""); }
+function renderInstall(){
+  const i=cur.info; let html="";
+  const prevTags = cur.game && cur.game.installed ? cur.game.install_tags : null;         // what was installed before
+  if(i.has_tags){
+    if(i.components.length){
+      html += `<div class="field"><span class="lbl">What to install</span>` + i.components.map(c => `
+        <label class="opt ${c.key==="core"?"dis":""}">
+          <input type="checkbox" name="comp" value="${esc(c.key)}" ${c.key==="core"?"checked disabled":(prevTags && c.tags.length && c.tags.every(t=>prevTags.includes(t))?"checked":"")}>
+          <span>${esc(c.title)}</span><span class="sz num">${fmtBytes(c.bytes)}</span>
+        </label>`).join("") + `<label class="opt"><input type="checkbox" id="advtags"><span>Choose individual parts instead</span></label>
+        <div id="taglist" class="taglist hidden">${tagRows(i)}</div></div>`;
+    }else{
+      html += `<div class="field"><span class="lbl">What to install</span>
+        <label class="opt"><input type="radio" name="mode" value="all" checked><span>Everything<div class="d">All optional content</div></span><span class="sz num">${fmtBytes(i.total_bytes)}</span></label>
+        <label class="opt"><input type="radio" name="mode" value="base"><span>Base game only<div class="d">Skips optional content, which may be needed to play</div></span><span class="sz num">${fmtBytes(i.base_bytes)}</span></label>
+        <label class="opt"><input type="radio" name="mode" value="tags"><span>Pick parts</span></label>
+        <div id="taglist" class="taglist hidden">${tagRows(i)}</div></div>`;
+    }
+  }
+  html += `<div class="field"><span class="lbl">Install to</span>
+      <div class="row"><input id="ipath" class="txt" type="text" value="${esc(cur.path)}" spellcheck="false" aria-label="Install folder"><button class="btn" id="ibrowse">Browse</button></div>
+      <p class="warn hidden" id="w-foreign"></p></div>
+    <div class="field"><div class="sizes">
+      <div><span>Download</span><b id="s-dl" class="num">–</b></div>
+      <div><span>On disk</span><b id="s-disk" class="num">–</b></div>
+      <div><span>Free on drive</span><b id="s-free" class="num">–</b></div></div>
+      <p class="warn hidden" id="w-space"></p><p class="note hidden" id="w-note"></p></div>
+    <div class="field" style="margin-bottom:6px"><label class="opt hidden" id="forcewrap"><input type="checkbox" id="force"><span>Install into this folder anyway</span></label></div>`;
+  $("#d-body").innerHTML = html;
+  $$("#d-body input").forEach(el => el.addEventListener("input", () => { syncUI(); scheduleEstimate(); }));
+  $("#ipath").addEventListener("input", () => { cur.path=$("#ipath").value; scheduleEstimate(); });
+  $("#ibrowse").addEventListener("click", async () => {
+    const p = await pickFolder(parentOf(cur.path), "Choose where to install "+cur.info.title); if(!p) return;
+    cur.path = joinPath(p, folderName(cur.path)); $("#ipath").value = cur.path; scheduleEstimate();
+  });
+  syncUI(); scheduleEstimate();
+}
+const SEP = p => p.includes("\\") ? "\\" : "/";
+function parentOf(p){ const s=SEP(p); const i=p.replace(/[\\/]+$/,"").lastIndexOf(s); return i>0? p.slice(0,i) : p; }
+function folderName(p){ const parts=p.split(/[\\/]+/).filter(Boolean); return parts[parts.length-1] || cur.info.title; }
+function joinPath(a,b){ const s=SEP(a); return a.replace(/[\\/]+$/,"") + s + b; }
+function syncUI(){
+  const adv=$("#advtags"), tl=$("#taglist"), mode=$("input[name=mode]:checked");
+  if(adv) tl.classList.toggle("hidden", !adv.checked);
+  if(mode) tl.classList.toggle("hidden", mode.value!=="tags");
+  $$("input[name=comp]").forEach(c => { if(c.value!=="core") c.disabled = !!(adv && adv.checked); });
+}
+function selection(){
+  if(!cur.info.has_tags) return null;
+  const adv=$("#advtags"), mode=$("input[name=mode]:checked");
+  const tags=$$("input[name=tag]:checked").map(x=>x.value);
+  if(adv ? adv.checked : (mode && mode.value==="tags")) return {mode:"tags", tags};
+  if(mode) return {mode:mode.value};
+  return {mode:"components", keys:$$("input[name=comp]:checked,input[name=comp]:disabled").filter(x=>x.checked).map(x=>x.value)};
+}
+function scheduleEstimate(){ clearTimeout(estTimer); estTimer=setTimeout(estimate, 250); $("#d-install").disabled = true; }
+async function estimate(){
+  const seq=++estSeq;
+  try{
+    const e = await api("/api/estimate", {app_name:cur.app, path:cur.path, selection:selection()}); if(seq!==estSeq) return;
+    $("#s-dl").textContent=fmtBytes(e.download_bytes); $("#s-disk").textContent=fmtBytes(e.install_bytes); $("#s-free").textContent=fmtBytes(e.free);
+    const ws=$("#w-space"); ws.classList.toggle("hidden", e.enough_space);
+    if(!e.enough_space) ws.textContent="Not enough free space on that drive. Pick another folder.";
+    const wf=$("#w-foreign"); wf.classList.toggle("hidden", !e.foreign);
+    if(e.foreign) wf.textContent="That folder isn't empty and doesn't look like this game.";
+    $("#forcewrap").classList.toggle("hidden", !e.foreign);
+    const n=$("#w-note"); n.classList.toggle("hidden", !(e.is_update||e.note));
+    n.textContent = e.note || (e.is_update ? `Update: ${fmtBytes(e.kept_bytes)} already in place, only the changes are downloaded.` : "");
+    const ok = () => $("#d-install").disabled = !e.enough_space || (e.foreign && !$("#force").checked);
+    ok(); $("#force").onchange = ok;
+  }catch(err){
+    if(seq!==estSeq) return;
+    $("#s-dl").textContent=$("#s-disk").textContent=$("#s-free").textContent="–";
+    const ws=$("#w-space"); ws.classList.remove("hidden"); ws.textContent=err.message;
+  }
+}
+$("#d-install").addEventListener("click", async () => {
+  const btn=$("#d-install"); btn.disabled=true;
+  try{
+    await api("/api/install", {app_name:cur.app, path:cur.path, selection:selection(), register:false, force:!!$("#force").checked});
+    $("#idlg").close(); show("downloads"); toast("Added to downloads", true);
+  }catch(e){ toast(e.message); btn.disabled=false; }
+});
+
+/* ------------------------------------------------------------ folder picker */
+let folderResolve=null, folderCur="";
+async function loadDir(p){
+  try{
+    const d = await api("/api/fs?path="+encodeURIComponent(p||"")); folderCur=d.path; $("#f-path").textContent = d.path || "This computer";
+    $("#f-up").disabled = d.parent===null;
+    $("#f-up").onclick = () => loadDir(d.parent || "");
+    $("#f-list").innerHTML = d.dirs.map(x => `<button data-p="${esc(x.path)}"><span>${esc(x.name)}</span><span class="muted num">${x.free!==undefined?fmtBytes(x.free)+" free":""}</span></button>`).join("") || `<p class="muted">No folders here.</p>`;
+    $$("#f-list button").forEach(b => b.addEventListener("click", () => loadDir(b.dataset.p)));
+    $("#f-ok").disabled = !d.path;
+  }catch(e){ toast(e.message); }
+}
+async function pickFolder(start, title){
+  try{ const r = await api("/api/pickfolder", {start:start||"", title:title||"Choose a folder"}); return r.path || null; }   // File Explorer's own picker
+  catch(e){ if(e.status!==501) { toast(e.message); return null; } }
+  return new Promise(res => { folderResolve=res; $("#folderdlg").showModal(); loadDir(start); });   // fallback if the system picker is unavailable
+}
+$("#f-cancel").addEventListener("click", () => $("#folderdlg").close());
+$("#f-ok").addEventListener("click", () => { const r=folderResolve; folderResolve=null; $("#folderdlg").close(); r && r(folderCur); });
+$("#folderdlg").addEventListener("close", () => { if(folderResolve){ folderResolve(null); folderResolve=null; } });
+$("#f-mk").addEventListener("click", async () => {
+  const name=$("#f-new").value.trim(); if(!name||!folderCur) return;
+  try{ const r=await api("/api/mkdir",{parent:folderCur,name}); $("#f-new").value=""; loadDir(r.path); }catch(e){ toast(e.message); }
+});
+
+/* ------------------------------------------------------------ downloads */
+let jobs=[], samples=[], activeId=null;
+const WINDOW=120, SMOOTH=2.5, CDN_COLORS=["--cdn0","--cdn1","--cdn2"];
+function cdnName(n){
+  const h=(n||"").toLowerCase();
+  return h.includes("cloudfront")?"CloudFront" : h.includes("akamai")?"Akamai" : h.includes("fastly")?"Fastly" : (h.replace(/^(https?:\/\/)/,"").split(":")[0] || n);
+}
+let unit = store.get("unit","MBps");                       // "MBps" (megabytes/s) or "Mbps" (megabits/s, what ISPs quote)
+const rateNum = bps => (unit==="Mbps" ? bps*8 : bps)/1e6;
+const unitLbl = () => unit==="Mbps" ? "Mbit/s" : "MB/s";
+function setUnit(u){ unit=u; store.set("unit",u); $("#unitbtn").textContent=unitLbl(); $$(".u").forEach(e=>e.textContent=unitLbl()); renderDownloads(jobs.find(j=>j.state==="running")); }
+$("#unitbtn").addEventListener("click", () => setUnit(unit==="Mbps"?"MBps":"Mbps"));
+let doneIds=null;
+function onJobs(list){
+  const nowDone=new Set(list.filter(j=>j.state==="done").map(j=>j.id));
+  if(doneIds && [...nowDone].some(id=>!doneIds.has(id)) && session.logged_in) loadLibrary();   // a finished install: show it as installed
+  doneIds=nowDone;
+  jobs=list;
+  const run = jobs.find(j => j.state==="running");
+  const now = performance.now()/1000;
+  if(run){
+    if(activeId!==run.id){ activeId=run.id; samples=[]; }
+    const cum={}; for(const s of (run.stats.sources||[])) cum[s.name]=s.bytes;
+    const last=samples[samples.length-1];
+    if(!last || now-last.t>0.2){ samples.push({t:now, cum, disk:run.stats.written_bytes||0}); if(samples.length>1200) samples.shift(); }
+  }else if(activeId!==null){ activeId=null; }
+  renderDownloads(run);
+}
+function lanesAt(k){
+  const s=samples[k]; let j=k; while(j>0 && s.t-samples[j-1].t<=SMOOTH) j--;
+  const base=samples[j], dt=s.t-base.t, out={};
+  for(const n in s.cum) out[n] = dt>0.4 ? Math.max(0,(s.cum[n]-(base.cum[n]||0))/dt) : 0;
+  return out;
+}
+function diskRate(){
+  const n=samples.length; if(n<2) return 0;
+  const s=samples[n-1]; let j=n-1; while(j>0 && s.t-samples[j-1].t<=SMOOTH) j--;
+  const dt=s.t-samples[j].t; return dt>0.4 ? Math.max(0,(s.disk-samples[j].disk)/dt) : 0;
+}
+const stateLabel = {queued:"Queued",running:"Downloading",paused:"Paused",done:"Finished",error:"Failed",cancelled:"Cancelled"};
+function nameCell(j){
+  const cs = j.image ? `background-image:url("${encodeURI(j.image).replace(/"/g,"%22")}")` : `background-image:linear-gradient(160deg,hsl(${hue(j.title)} 30% 26%),hsl(${(hue(j.title)+40)%360} 35% 14%))`;
+  return `<div class="gname"><div class="cover" style='${cs}'>${j.image?"":esc(j.title.slice(0,2))}</div><div style="min-width:0"><b>${esc(j.title)}${j.is_update?' <span class="muted">(update)</span>':""}</b><small title="${esc(j.path)}">${esc(j.path)}</small></div></div>`;
+}
+function renderDownloads(run){
+  const active = jobs.filter(j => ["running","queued"].includes(j.state)).length;
+  const chip=$("#navchip");
+  if(run && run.stats.speed){ chip.textContent = rateNum(run.stats.speed).toFixed(0)+" "+unitLbl(); chip.classList.remove("hidden"); }
+  else if(active){ chip.textContent="queued"; chip.classList.remove("hidden"); }
+  else chip.classList.add("hidden");
+  $("#dlempty").classList.toggle("hidden", jobs.length>0);
+
+  const st = run ? run.stats : {}, sp = st.speed||0;
+  $("#sp-dl").textContent = rateNum(sp).toFixed(1);
+  $("#sp-disk").textContent = rateNum(diskRate()).toFixed(1);
+  const left = (st.total_bytes||0) - (st.written_bytes||0);
+  $("#m-eta").textContent = run && sp>0 ? fmtEta(left/sp) : "–";
+  $("#m-conn").textContent = st.concurrency ?? 0;
+  $("#m-retry").textContent = `${st.retries||0} / ${st.hedges||0}`;
+  const tot = (st.sources||[]).reduce((a,s)=>a+s.bytes,0)||1;
+  $("#legend").innerHTML = run ? (st.sources||[]).map((s,i) => `<span><i style="background:var(${CDN_COLORS[i%3]})"></i>${esc(cdnName(s.name))} ${Math.round(100*s.bytes/tot)}%</span>`).join("") : "";
+  drawTrace();
+
+  const now = jobs.filter(j => ["running","paused","error","cancelled"].includes(j.state));
+  const queued = jobs.filter(j => j.state==="queued");
+  const done = jobs.filter(j => j.state==="done").reverse();
+  const acts = j => j.state==="running" ? `<button class="btn small" data-a="pause">Pause</button><button class="btn small danger" data-a="cancel">Cancel</button>`
+    : j.state==="queued" ? `<button class="btn small danger" data-a="cancel">Cancel</button>`
+    : j.state==="paused" ? `<button class="btn small primary" data-a="resume">Resume</button><button class="btn small danger" data-a="cancel">Cancel</button>`
+    : `<button class="btn small" data-a="resume">Try again</button><button class="btn small" data-a="remove">Remove</button>`;
+  const prog = j => { const s=j.stats||{}; return s.total_bytes? Math.min(100,100*s.written_bytes/s.total_bytes) : 0; };
+  $("#dl-now").innerHTML = now.length ? `<div class="sec"><h3>Downloading</h3></div><table><tbody>${now.map(j => {
+    const s=j.stats||{}, p=prog(j);
+    const meta = j.state==="error" ? `<span class="st-error">${esc(j.error)}</span>` : `${stateLabel[j.state]} · ${p.toFixed(0)}% · ${fmtBytes(s.wire_bytes||0)} downloaded (about ${fmtBytes(j.download_bytes||0)}) · ${fmtBytes(s.written_bytes||0)} of ${fmtBytes(s.total_bytes||j.install_bytes)} written`;
+    return `<tr class="r" data-id="${j.id}"><td>${nameCell(j)}</td><td class="num" style="width:44%">${meta}<div class="bar"><i style="width:${p.toFixed(1)}%"></i></div></td><td><div class="acts">${acts(j)}</div></td></tr>`;
+  }).join("")}</tbody></table>` : "";
+  $("#dl-queue").innerHTML = queued.length ? `<div class="sec"><h3>Queued</h3></div><table><thead><tr><th>Game</th><th>Download size</th><th></th></tr></thead><tbody>${queued.map(j =>
+    `<tr class="r" data-id="${j.id}"><td>${nameCell(j)}</td><td class="num">${fmtBytes(j.download_bytes)}</td><td><div class="acts">${acts(j)}</div></td></tr>`).join("")}</tbody></table>` : "";
+  $("#dl-done").innerHTML = done.length ? `<div class="sec"><h3>Completed</h3><button class="btn small" data-clear="1">Clear List</button></div><table><thead><tr><th>Game</th><th>Downloaded</th><th>Finished</th><th></th></tr></thead><tbody>${done.map(j =>
+    `<tr class="r" data-id="${j.id}"><td>${nameCell(j)}</td><td class="num">${fmtBytes((j.stats||{}).wire_bytes||0)}</td><td class="num">${fmtWhen(j.finished)}</td><td><div class="acts"><button class="btn small" data-a="open">${ic("folder")} Open folder</button></div></td></tr>`).join("")}</tbody></table>` : "";
+}
+$("#v-downloads").addEventListener("click", async e => {
+  if(e.target.closest("[data-clear]")){
+    for(const j of jobs.filter(j => j.state==="done")){ try{ await api(`/api/jobs/${j.id}/remove`, {}); }catch(err){ toast(err.message); } }
+    return;
+  }
+  const b=e.target.closest("button[data-a]"); if(!b) return;
+  try{ await api(`/api/jobs/${b.closest("tr").dataset.id}/${b.dataset.a}`, {}); }catch(err){ toast(err.message); }
+});
+
+function drawTrace(){
+  const c=$("#trace"); if(!c || $("#v-downloads").classList.contains("hidden")) return;
+  const dpr=window.devicePixelRatio||1, w=c.clientWidth, h=c.clientHeight; if(!w) return;
+  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){ c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); }
+  const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  const css=getComputedStyle(document.documentElement), col=i=>css.getPropertyValue(CDN_COLORS[i%3]).trim(), line=css.getPropertyValue("--line").trim(), muted=css.getPropertyValue("--muted").trim();
+  const now=performance.now()/1000, pad=34, plotW=w-pad-8, plotH=h-20;
+  const vis=[]; samples.forEach((s,k)=>{ if(now-s.t<=WINDOW) vis.push({t:s.t, lanes:lanesAt(k)}); });
+  const names=[...new Set(vis.flatMap(s=>Object.keys(s.lanes)))];
+  const totals=vis.map(s=>Object.values(s.lanes).reduce((a,b)=>a+b,0));
+  let peak=Math.max(10e6, ...totals); peak=Math.ceil(peak/20e6)*20e6;
+  g.font="11px "+getComputedStyle(document.body).fontFamily; g.fillStyle=muted; g.strokeStyle=line; g.lineWidth=1;
+  for(let k=0;k<=4;k++){ const y=8+plotH*(1-k/4); g.beginPath(); g.moveTo(pad,y); g.lineTo(w-8,y); g.stroke(); g.fillText(Math.round(rateNum(peak*k/4)), 4, y+4); }
+  const X=t=>pad+plotW*(1-(now-t)/WINDOW), Y=v=>8+plotH*(1-v/peak);
+  if(vis.length<2) return;
+  const base=vis.map(()=>0);
+  names.forEach((n,i) => {
+    g.beginPath();
+    vis.forEach((s,k)=>{ const top=base[k]+(s.lanes[n]||0); k? g.lineTo(X(s.t),Y(top)) : g.moveTo(X(s.t),Y(top)); });
+    for(let k=vis.length-1;k>=0;k--) g.lineTo(X(vis[k].t),Y(base[k]));
+    g.closePath(); g.fillStyle=col(i)+"55"; g.fill();
+    vis.forEach((s,k)=>base[k]+=(s.lanes[n]||0));
+  });
+  g.beginPath(); totals.forEach((v,k)=> k? g.lineTo(X(vis[k].t),Y(v)) : g.moveTo(X(vis[k].t),Y(v)));
+  g.strokeStyle=css.getPropertyValue("--accent").trim(); g.lineWidth=2; g.lineJoin="round"; g.stroke();
+}
+window.addEventListener("resize", drawTrace);
+setInterval(() => { if(activeId!==null) drawTrace(); }, 500);
+
+function connectEvents(){
+  const es=new EventSource("/api/events");
+  es.onmessage = m => { try{ onJobs(JSON.parse(m.data)); }catch(e){} };
+}
+
+/* ------------------------------------------------------------ settings, quit, boot */
+$("#libbrowse").addEventListener("click", async () => { const p=await pickFolder($("#libdir").value); if(p) $("#libdir").value=p; });
+$("#savesettings").addEventListener("click", async () => {
+  try{ settings = await api("/api/settings", {library_dir:$("#libdir").value}); toast("Saved", true); }catch(e){ toast(e.message); }
+});
+$("#quit").addEventListener("click", () => {
+  const act = jobs.filter(j => ["running","queued"].includes(j.state)).length;
+  $("#q-body").innerHTML = act ? `<p style="margin:6px 0 14px">${act} download${act>1?"s are":" is"} in progress. Quitting pauses ${act>1?"them":"it"} and keeps your progress. Start epicfast again to resume.</p>` : `<p style="margin:6px 0 14px">Your library and settings are saved.</p>`;
+  $("#qdlg").showModal();
+});
+$("#q-no").addEventListener("click", () => $("#qdlg").close());
+$("#q-yes").addEventListener("click", async () => {
+  try{ await api("/api/quit", {}); }catch(e){}
+  $("#qdlg").close(); $("#bye").classList.remove("hidden");
+  try{ window.close(); }catch(e){}
+});
+document.addEventListener("contextmenu", e => { if(!e.target.closest("input,textarea")) e.preventDefault(); });
+
+/* ------------------------------------------------------------ app updates */
+let upd=null;
+async function checkUpdate(force=false){
+  try{ upd = await api("/api/update"+(force?"?force=1":"")); }catch(e){ return null; }
+  $("#verline").textContent = "epicfast " + upd.current + (upd.configured ? "" : " (updates aren't set up for this build)");
+  $("#upbtn").classList.toggle("hidden", !upd.available);
+  if(upd.available) $("#uplbl").textContent = "Update to " + upd.version;
+  return upd;
+}
+$("#upbtn").addEventListener("click", () => {
+  if(!upd || !upd.available) return;
+  const act = jobs.filter(j => ["running","queued"].includes(j.state)).length;
+  $("#u-title").textContent = "epicfast " + upd.version + " is available";
+  $("#u-body").textContent = (upd.notes ? upd.notes + " " : "") + (upd.can_apply
+    ? (act ? `Updating restarts epicfast. ${act} download${act>1?"s are":" is"} in progress and will be paused, then resume afterwards.` : "Updating restarts epicfast and takes a few seconds.")
+    : "Download the new version and install it over this one.");
+  $("#u-yes").textContent = upd.can_apply ? "Update now" : "Open download page";
+  $("#udlg").showModal();
+});
+$("#u-no").addEventListener("click", () => $("#udlg").close());
+$("#u-yes").addEventListener("click", async () => {
+  if(!upd.can_apply){ window.open(upd.page || "about:blank", "_blank", "noopener"); $("#udlg").close(); return; }
+  $("#u-yes").disabled = true;
+  try{ await api("/api/update/apply", {}); $("#udlg").close(); $("#updating").classList.remove("hidden"); }
+  catch(e){ toast(e.message); $("#u-yes").disabled = false; }
+});
+$("#checkup").addEventListener("click", async () => {
+  const u = await checkUpdate(true);
+  toast(!u ? "Couldn't check for updates" : u.error ? u.error : !u.configured ? "Updates aren't set up for this build" : u.available ? "Update available: " + u.version : "epicfast is up to date", !!u && !u.error);
+});
+
+/* ------------------------------------------------------------ Steam (installed games + Play) */
+let steamGames=[], steamInfo={found:true}, steamFilter="all", steamJobs={}, steamLibs=[], steamPick=null, steamTimer;
+const SFILTERS={all:"All games", installed:"Installed", not:"Not installed"};
+function renderSteam(){
+  const q=$("#sq").value.trim().toLowerCase();
+  const list=steamGames.filter(g => (steamFilter==="all" || (steamFilter==="installed")===g.installed) && (!q || g.title.toLowerCase().includes(q)));
+  $("#sfilterlbl").textContent=SFILTERS[steamFilter];
+  const accts=steamInfo.accounts||[], picked=accts.find(a => a.id===steamInfo.view);
+  $("#sacct").innerHTML = `<option value="">All accounts</option>` + accts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}${a.current?" (signed in)":""}</option>`).join("");
+  $("#sacct").value = steamInfo.view||"";
+  $("#sremove").classList.toggle("hidden", !(picked && picked.added));
+  $("#skey").classList.toggle("hidden", !steamInfo.found || !!steamInfo.listed || (steamInfo.accounts||[]).some(a => a.qr));
+  $("#sgrid").innerHTML = list.map(g => `
+    <button class="game ${g.installed?"":"off"}" data-appid="${g.appid}" aria-label="${g.installed?"Play":"Install"} ${esc(g.title)}" title="${esc(g.path||"Install with Steam")}">
+      <div class="cover" style='background-image:url("https://cdn.cloudflare.steamstatic.com/steam/apps/${g.appid}/library_600x900.jpg"),linear-gradient(160deg,hsl(${hue(g.title)} 30% 26%),hsl(${(hue(g.title)+40)%360} 35% 14%))'><span class="badge">${!g.installed&&steamJobs[g.appid]?{running:"DOWNLOADING",ready:"CLICK TO FINISH",failed:"FAILED"}[steamJobs[g.appid]]:g.shared?"SHARED":"STEAM"}</span><span class="go ${g.installed?"on":""}">${ic(g.installed?"play":"dl")}</span></div>
+      <div class="t">${esc(g.title)}</div>
+    </button>`).join("");
+  $("#sempty").classList.toggle("hidden", !!list.length);
+  $("#sempty").innerHTML = !steamInfo.found ? `<h2>Steam not found</h2>Install Steam, then press refresh.` : `<h2>No games found</h2>Try a different search or filter.`;
+}
+async function loadSteam(){
+  try{ const r=await api("/api/steam/games"); steamGames=r.games; steamInfo=r; renderSteam(); if(r.error) toast(r.error); await pollSteam(); }catch(e){ toast(e.message); }
+}
+async function pollSteam(){
+  clearTimeout(steamTimer);
+  const r=await api("/api/steam/dl"); steamLibs=r.libraries;
+  if(JSON.stringify(r.jobs)!==JSON.stringify(steamJobs)){ steamJobs=r.jobs; renderSteam(); }
+  if(Object.values(steamJobs).includes("running")) steamTimer=setTimeout(()=>pollSteam().catch(()=>{}), 3000);
+}
+async function steamAct(path, body, msg){
+  try{ await api(path, body); toast(msg, true); }catch(e){ toast(e.message); }
+}
+function openSteamDl(g){
+  steamPick=g; $("#s-title").textContent=g.title;
+  $("#s-shared").classList.toggle("hidden", !g.shared);
+  const best=steamLibs.reduce((a,b)=>b.free>(a?a.free:-1)?b:a, null);
+  $("#s-libs").innerHTML=steamLibs.map(l=>`<label class="opt"><input type="radio" name="slib" value="${esc(l.path)}" ${l===best?"checked":""}><span>${esc(l.path)}</span><span class="sz num">${fmtBytes(l.free)} free</span></label>`).join("");
+  const accts=steamInfo.accounts||[];
+  $("#s-acct").innerHTML = accts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}${a.current?" (signed in)":""}</option>`).join("");
+  const use = accts.find(a => a.id===steamInfo.view) || accts.find(a => a.current);
+  if(use) $("#s-acct").value=use.id;
+  $("#sdlg").showModal();
+}
+$("#s-cancel").addEventListener("click", () => $("#sdlg").close());
+$("#s-steam").addEventListener("click", () => { $("#sdlg").close(); steamAct("/api/steam/play", {appid:steamPick.appid, install:true}, "Opening Steam…"); });
+$("#s-go").addEventListener("click", async () => {
+  const lib=$('input[name="slib"]:checked'); if(!lib) return;
+  $("#sdlg").close();
+  await steamAct("/api/steam/download", {appid:steamPick.appid, library:lib.value, account:$("#s-acct").value}, `Downloading ${steamPick.title}…`);
+  pollSteam().catch(()=>{});
+});
+$("#sq").addEventListener("input", renderSteam);
+async function steamAccount(body){
+  try{ await api("/api/steam/account", body); await loadSteam(); return true; }catch(e){ toast(e.message); return false; }
+}
+$("#sacct").addEventListener("change", e => steamAccount({action:"view", id:e.target.value}));
+$("#saddbtn").addEventListener("click", () => { for(const f of ["profile","login","key"]) $("#sa-"+f).value=""; $("#sadlg").showModal(); });
+$("#sa-cancel").addEventListener("click", () => $("#sadlg").close());
+let qrRun=0;
+function qrStop(){ qrRun++; $("#sa-qrbox").classList.add("hidden"); $("#sa-qrbox").innerHTML=""; }
+$("#sadlg").addEventListener("close", () => { qrStop(); api("/api/steam/qr", {action:"cancel"}).catch(()=>{}); });
+$("#sa-qr").addEventListener("click", async () => {
+  qrStop(); const run=qrRun, box=$("#sa-qrbox");
+  try{
+    let r=await api("/api/steam/qr", {action:"start"});
+    for(let i=0; i<40 && run===qrRun; i++){
+      box.innerHTML=r.svg; box.classList.remove("hidden");
+      await new Promise(done => setTimeout(done, 3000));
+      if(run!==qrRun) return;
+      r=await api("/api/steam/qr", {action:"poll"});
+      if(r.state==="done"){ $("#sadlg").close(); toast(`Signed in as ${r.login}.`, true); return loadSteam(); }
+    }
+    if(run===qrRun){ qrStop(); toast("The code timed out. Press the button for a new one."); }
+  }catch(e){ if(run===qrRun){ qrStop(); toast(e.message); } }
+});
+$("#sa-go").addEventListener("click", async () => {
+  if(await steamAccount({action:"add", profile:$("#sa-profile").value, login:$("#sa-login").value, key:$("#sa-key").value})) $("#sadlg").close();
+});
+$("#sremove").addEventListener("click", async () => {
+  const a=(steamInfo.accounts||[]).find(x => x.id===steamInfo.view);
+  if(a && await ask("Remove account", `Remove ${a.name} from epicfast? Installed games stay where they are.`, "Remove")) steamAccount({action:"remove", id:a.id});
+});
+$("#srefresh").addEventListener("click", loadSteam);
+$("#sfilter").addEventListener("click", () => { const k=Object.keys(SFILTERS); steamFilter=k[(k.indexOf(steamFilter)+1)%k.length]; renderSteam(); });
+$("#skeysave").addEventListener("click", async () => {
+  try{ await api("/api/steam/key", {key:$("#skeyin").value}); $("#skeyin").value=""; await loadSteam(); }catch(e){ toast(e.message); }
+});
+$("#sgrid").addEventListener("click", async e => {
+  const card=e.target.closest(".game"); if(!card) return;
+  const g=steamGames.find(x => x.appid===Number(card.dataset.appid));
+  if(g.installed) return steamAct("/api/steam/play", {appid:g.appid}, `Starting ${g.title}…`);
+  const state=steamJobs[g.appid];
+  if(state==="running") return toast(`${g.title} is downloading in its own window.`, true);
+  if(state==="ready"){
+    if(await ask("Finish in Steam", `Steam will close and reopen, then show its install window for ${g.title}. Check Steam is signed in to the account you downloaded with, choose the same drive and click Install. Close any Steam game first.`, "Restart Steam")) steamAct("/api/steam/finish", {appid:g.appid}, "Restarting Steam…");
+    return;
+  }
+  openSteamDl(g);
+});
+
+(async function boot(){
+  try{
+    const s = await api("/api/session"); applySession(s);
+    if(s.logged_in) loadLibrary();
+  }catch(e){
+    const el=$("#liberr"); el.classList.remove("hidden");
+    el.innerHTML = `<h2>Can't reach epicfast</h2>Close this window and start epicfast again.`;
+  }
+  setUnit(unit);
+  connectEvents();
+  checkUpdate();
+})();
+</script>
+</body>
+</html>

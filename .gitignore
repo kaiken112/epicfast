@@ -1,0 +1,15 @@
+.venv/
+build/
+dist/
+*.egg-info/
+__pycache__/
+.pytest_cache/
+*.zip
+*.log
+.env
+a.txt
+tests/
+pytest.ini
+diag.py
+steam_qr_test.bat
+tools/steam_qr_test.py
